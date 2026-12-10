@@ -1,0 +1,68 @@
+========================================================================
+             MANUAL SET VIRTUAL ENVIRONMENT (VENV) PYTHON
+                      Project: WIRE SELECTION
+========================================================================
+
+Panduan ini berisi langkah-langkah lengkap untuk setup virtual environment
+(venv) dari awal, aktivasi, hingga instalasi seluruh dependensi proyek 
+menggunakan OpenCV versi yang aman untuk modul ArUco lama.
+
+------------------------------------------------------------------------
+LANGKAH 1: MASUK KE DIREKTORI PROYEK
+------------------------------------------------------------------------
+Buka terminal Anda dan pastikan Anda berada di dalam folder utama proyek:
+
+    cd "~/WIRE SELECTION"
+
+------------------------------------------------------------------------
+LANGKAH 2: MEMBERSIHKAN VENV LAMA (JIKA ADA)
+------------------------------------------------------------------------
+Jika sebelumnya ada venv yang rusak atau salah path, nonaktifkan dan 
+hapus terlebih dahulu:
+
+    deactivate
+    rm -rf venv
+
+------------------------------------------------------------------------
+LANGKAH 3: MEMBUAT VENV BARU
+------------------------------------------------------------------------
+Buat virtual environment baru yang segar di dalam folder tersebut:
+
+    python3 -m venv venv
+
+------------------------------------------------------------------------
+LANGKAH 4: AKTIVASI VENV
+------------------------------------------------------------------------
+Aktifkan virtual environment agar terminal menggunakan Python dari venv:
+
+    source venv/bin/activate
+
+CIRI BERHASIL: 
+Akan muncul tanda '(venv)' di sebelah kiri prompt terminal Anda, seperti:
+(venv) ilham@ideapad:~/WIRE SELECTION$
+
+------------------------------------------------------------------------
+LANGKAH 5: INSTALASI DEPENDENSI (REQUIREMENTS)
+------------------------------------------------------------------------
+1. Pastikan Anda telah membuat file 'requirements.txt' di folder proyek.
+2. Jalankan perintah berikut untuk menginstall seluruh library:
+
+    pip install -r requirements.txt
+
+*Catatan: OpenCV dikunci ke versi 4.6.0.66 di dalam requirements.txt 
+ agar fungsi `cv2.aruco.detectMarkers()` tetap berjalan tanpa error.
+
+------------------------------------------------------------------------
+LANGKAH 6: MENJALANKAN PROGRAM
+------------------------------------------------------------------------
+Setelah instalasi selesai, program Anda siap dijalankan:
+
+    python3 "/home/ilham/WIRE SELECTION/UiBerdikari/GUI/finalcode1.py"
+
+========================================================================
+TIPS TAMBAHAN TERMINAL VENV:
+========================================================================
+- Menghentikan/Keluar dari venv : ketik `deactivate`
+- Mengecek library yang terinstall : ketik `pip list`
+- Menghapus package tertentu      : ketik `pip uninstall <nama_package>`
+========================================================================

@@ -1,0 +1,14 @@
+django>=5.0,<7.0
+mysql-connector-python>=8.0,<27.0
+# mysqlclient: opsional jika pakai mysql-connector-python atau pymysql; hindari pin ketat jika gagal build di Windows
+langchain>=1.0,<2.0
+langchain-community>=0.3,<1.0
+langchain-core>=1.0,<2.0
+customtkinter>=5.2
+pillow>=10.0
+ultralytics>=8.3
+opencv-contrib-python>=4.10
+psutil>=6.0
+pyserial==3.5
+pandas>=2.2,<4.0
+openpyxl

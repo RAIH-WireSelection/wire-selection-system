@@ -1,0 +1,19 @@
+# Kredensial
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Data lokal
+*.sqlite3
+config_kalibrasi.txt

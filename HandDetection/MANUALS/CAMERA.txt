@@ -1,0 +1,94 @@
+===================================================================
+MANUAL PERBAIKAN TAMPILAN KAMERA TERBALIK DAN KOORDINAT KOTAK (OPENCV)
+===================================================================
+
+Dokumen ini berisi panduan teknis langkah demi langkah untuk mengatasi 
+masalah live preview kamera yang terbalik (180 derajat) serta cara 
+menyesuaikan posisi kotak pembatas (bounding boxes) agar presisi.
+
+-------------------------------------------------------------------
+LANGKAH 1: MEMBALIKKAN POSISI KAMERA (LIVE PREVIEW)
+-------------------------------------------------------------------
+Jika fungsi `cv2.flip(frame, -1)` membuat tampilan video semakin terbalik, 
+gunakan fungsi rotasi geometris murni (`cv2.rotate`) atau ubah parameter 
+orientasi flip di dalam thread/fungsi pembacaan kamera (`capture_frames`).
+
+Opsi A: Menggunakan `cv2.rotate` (Sangat Direkomendasikan & Stabil)
+Ganti baris kode di fungsi `capture_frames` Anda menjadi seperti ini:
+
+    def capture_frames(self):
+        """Thread worker: Terus menerus mengambil frame dari kamera."""
+        while not self.stop_event.is_set() and self.camera_on:
+            ret, frame = self.cap.read()
+            if ret:
+                # Putar balik 180 derajat secara total (murni geometri)
+                frame = cv2.rotate(frame, cv2.ROTATE_180)
+                try:
+                    if self.frame_queue.empty():
+                        self.frame_queue.put(frame)
+                except queue.Full:
+                    pass
+
+Opsi B: Menggunakan Parameter `cv2.flip` Lainnya
+Jika tetap ingin menggunakan `cv2.flip()`, sesuaikan parameternya:
+* cv2.flip(frame, 0)  -> Membalik secara Vertikal (Atas ke Bawah).
+* cv2.flip(frame, 1)  -> Membalik secara Horizontal (Kiri ke Kanan / Efek Cermin).
+* cv2.flip(frame, -1) -> Membalik secara Vertikal & Horizontal sekaligus.
+
+-------------------------------------------------------------------
+LANGKAH 2: MENYESUAIKAN POSISI KOTAK-KOTAK (BOUNDING BOXES)
+-------------------------------------------------------------------
+Masalah kotak deteksi tidak pas (tetap di posisi lama saat kamera dibalik) 
+terjadi karena urutan eksekusi kode yang salah (Deteksi dilakukan sebelum 
+gambar di-rotasi).
+
+Pastikan urutan logika pemrosesan Anda mengikuti aturan baku berikut:
+
+URUTAN KODE YANG SALAH (Penyebab Kotak Berantakan):
+1. Ambil Gambar asli dari kamera.
+2. Lakukan Deteksi Wajah/Objek (Koordinat dihitung dari gambar terbalik).
+3. Gambar di-rotate/di-flip agar tegak.
+4. Kotak digambar menggunakan koordinat lama (Hasilnya kotak salah posisi).
+
+URUTAN KODE YANG BENAR (Solusi):
+1. Ambil Gambar asli dari kamera (`cap.read()`).
+2. LANGSUNG ROTASI/FLIP GAMBAR TERSEBUT (`cv2.rotate`).
+3. Kirim gambar yang SUDAH TEGAK ke fungsi deteksi wajah/objek.
+4. Gambar kotak (`cv2.rectangle`) di atas gambar yang sudah tegak tersebut.
+
+Contoh Implementasi Struktur Kode yang Benar:
+
+    # 1. Ambil frame asli
+    ret, frame = self.cap.read()
+    if ret:
+        # 2. Buat frame tegak terlebih dahulu
+        frame = cv2.rotate(frame, cv2.ROTATE_180)
+        
+        # 3. Lakukan deteksi pada frame yang sudah diputar/diperbaiki
+        # (Contoh jika menggunakan detektor eksternal/AI)
+        hasil_deteksi = detector.detect(frame) 
+        
+        # 4. Gambar kotak secara otomatis akan langsung pas/presisi
+        for (x, y, w, h) in hasil_deteksi:
+            cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
+
+-------------------------------------------------------------------
+ALTERNATIF: PENYESUAIAN RUMUS MATEMATIS KOORDINAT KOTAK
+-------------------------------------------------------------------
+Jika karena suatu alasan sistem Anda harus melakukan deteksi pada gambar asli 
+(sebelum diputar), Anda wajib membalik koordinat X dan Y secara manual 
+mengikuti dimensi Lebar (W) dan Tinggi (H) frame:
+
+    # Dapatkan dimensi frame asli
+    tinggi_frame, lebar_frame, _ = frame.shape
+
+    # Rumus transformasi koordinat akibat rotasi 180 derajat
+    x_baru = lebar_frame - x - w
+    y_baru = tinggi_frame - y - h
+
+    # Gambar kotak menggunakan koordinat baru hasil kalkulasi
+    cv2.rectangle(frame, (x_baru, y_baru), (x_baru + w, y_baru + h), (255, 255, 255), 2)
+
+===================================================================
+                       -- SELESAI --
+===================================================================

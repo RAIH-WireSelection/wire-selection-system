@@ -1,0 +1,321 @@
+==temporary==
+CREATE USER 'admin'@'localhost' IDENTIFIED BY '<PASSWORD_ADMIN>';
+GRANT ALL PRIVILEGES ON *.* TO 'admin'@'localhost' WITH GRANT OPTION;
+FLUSH PRIVILEGES;
+EXIT;
+
+==login root== 
+ALTER USER 'root'@'localhost' IDENTIFIED BY '<PASSWORD_ROOT>';
+FLUSH PRIVILEGES;
+
+==things to check==
+mariadb
+apache2
+
+=================================================================================
+
+# PANDUAN LENGKAP INSTALASI PHPMYADMIN DI UBUNTU / LINUX MINT
+
+Persyaratan:
+
+* Ubuntu, Linux Mint, atau Debian
+* Memiliki akses sudo
+* Koneksi internet
+
+===========================================================
+
+1. UPDATE SISTEM
+   ===========================================================
+
+sudo apt update
+sudo apt upgrade -y
+
+===========================================================
+2. INSTALL APACHE
+=================
+
+sudo apt install apache2 -y
+
+Cek status:
+
+sudo systemctl status apache2
+
+Buka browser:
+
+http://localhost
+
+Jika muncul halaman Apache berarti berhasil.
+
+===========================================================
+3. INSTALL MARIADB
+==================
+
+sudo apt install mariadb-server mariadb-client -y
+
+Aktifkan service:
+
+sudo systemctl enable mariadb
+sudo systemctl start mariadb
+
+Cek status:
+
+sudo systemctl status mariadb
+
+===========================================================
+4. INSTALL PHP
+==============
+
+sudo apt install php php-mysql php-cli php-common php-curl php-mbstring php-xml php-zip -y
+
+Cek versi:
+
+php -v
+
+===========================================================
+5. INSTALL PHPMYADMIN
+=====================
+
+sudo apt install phpmyadmin -y
+
+Saat muncul menu:
+
+Choose web server:
+
+[*] apache2
+
+Tekan SPASI hingga apache2 tercentang.
+
+Tekan TAB lalu ENTER.
+
+===========================================================
+6. KONFIGURASI DATABASE PHPMYADMIN
+==================================
+
+Jika muncul:
+
+Configure database for phpmyadmin with dbconfig-common?
+
+Pilih:
+
+YES
+
+Masukkan password database phpmyadmin.
+
+Contoh:
+
+<PASSWORD_PHPMYADMIN>
+
+Catat password tersebut.
+
+===========================================================
+7. AKTIFKAN KONFIGURASI APACHE
+==============================
+
+Jika belum otomatis:
+
+sudo ln -s /etc/phpmyadmin/apache.conf 
+/etc/apache2/conf-enabled/phpmyadmin.conf
+
+Restart Apache:
+
+sudo systemctl restart apache2
+
+===========================================================
+8. BUAT USER ADMIN DATABASE
+===========================
+
+Masuk ke MariaDB:
+
+sudo mariadb
+
+atau
+
+sudo mysql
+
+Buat user admin:
+
+CREATE USER 'admin'@'localhost'
+IDENTIFIED BY '<PASSWORD_ADMIN>';
+
+GRANT ALL PRIVILEGES ON *.* TO
+'admin'@'localhost'
+WITH GRANT OPTION;
+
+FLUSH PRIVILEGES;
+
+EXIT;
+
+===========================================================
+9. UJI LOGIN DARI TERMINAL
+==========================
+
+mysql -u admin -p
+
+Masukkan:
+
+<PASSWORD_ADMIN>
+
+Jika muncul:
+
+MariaDB [(none)]>
+
+maka user berhasil dibuat.
+
+Keluar:
+
+EXIT;
+
+===========================================================
+10. AKSES PHPMYADMIN
+====================
+
+Buka browser:
+
+http://localhost/phpmyadmin
+
+===========================================================
+11. LOGIN PHPMYADMIN
+====================
+
+Username:
+
+admin
+
+Password:
+
+<PASSWORD_ADMIN>
+
+Jika berhasil akan masuk dashboard phpMyAdmin.
+
+===========================================================
+12. MENGGANTI PASSWORD ROOT
+===========================
+
+Login sebagai admin:
+
+mysql -u admin -p
+
+Masukkan:
+
+<PASSWORD_ADMIN>
+
+Kemudian:
+
+ALTER USER 'root'@'localhost'
+IDENTIFIED BY '<PASSWORD_ROOT_BARU>';
+
+FLUSH PRIVILEGES;
+
+EXIT;
+
+===========================================================
+13. LOGIN ROOT KE PHPMYADMIN
+============================
+
+Username:
+
+root
+
+Password:
+
+<PASSWORD_ROOT_BARU>
+
+Pastikan tidak ada spasi sebelum atau sesudah root.
+
+===========================================================
+14. MELIHAT DAFTAR USER
+=======================
+
+SELECT User, Host FROM mysql.user;
+
+===========================================================
+15. RESTART SERVICE
+===================
+
+Apache:
+
+sudo systemctl restart apache2
+
+MariaDB:
+
+sudo systemctl restart mariadb
+
+===========================================================
+16. JIKA PHPMYADMIN TIDAK BISA DIAKSES
+======================================
+
+Periksa apakah file konfigurasi aktif:
+
+ls /etc/apache2/conf-enabled/
+
+Harus ada:
+
+phpmyadmin.conf
+
+Jika tidak ada:
+
+sudo ln -s /etc/phpmyadmin/apache.conf 
+/etc/apache2/conf-enabled/phpmyadmin.conf
+
+Lalu:
+
+sudo systemctl restart apache2
+
+===========================================================
+17. JIKA LUPA PASSWORD ROOT
+===========================
+
+Masuk menggunakan akun admin:
+
+mysql -u admin -p
+
+Kemudian:
+
+ALTER USER 'root'@'localhost'
+IDENTIFIED BY 'PasswordBaru';
+
+FLUSH PRIVILEGES;
+
+===========================================================
+18. CEK VERSI
+=============
+
+PHP:
+
+php -v
+
+MariaDB:
+
+mariadb --version
+
+Apache:
+
+apache2 -v
+
+phpMyAdmin:
+
+dpkg -l | grep phpmyadmin
+
+===========================================================
+SELESAI
+=======
+
+URL akhir:
+
+http://localhost/phpmyadmin
+
+Login:
+
+Username : admin
+Password : <PASSWORD_ADMIN>
+
+CARA MENGHAPUS:
+
+sudo DEBIAN_FRONTEND=noninteractive apt-get purge -y phpmyadmin
+
+sudo apt-get autoremove -y
+sudo apt-get clean
+
+sudo rm -rf /etc/phpmyadmin
+sudo rm -rf /var/lib/phpmyadmin
+sudo rm -rf /usr/share/phpmyadmin

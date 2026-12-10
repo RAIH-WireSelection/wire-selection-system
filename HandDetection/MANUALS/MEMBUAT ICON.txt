@@ -1,0 +1,276 @@
+MANUAL MEMBUAT ICON DESKTOP UNTUK MENJALANKAN APLIKASI PYTHON DI UBUNTU
+
+==================================================
+
+1. TUJUAN
+   ==================================================
+
+Manual ini menjelaskan cara membuat icon desktop (.desktop)
+yang dapat menjalankan script Python atau aplikasi Django
+dengan sekali klik pada Ubuntu Linux.
+
+Contoh proyek:
+
+* Django:
+  /home/ilham/Documents/WIRE SELECTION/Django Berdikari/dashboard_project
+
+* GUI Python:
+  /home/ilham/Documents/WIRE SELECTION/UiBerdikari/GUI/finalcode1.py
+
+* Virtual Environment:
+  /home/ilham/Documents/WIRE SELECTION/venv
+
+==================================================
+2. MEMBUAT FILE SHELL (.SH)
+===========================
+
+File .sh berfungsi sebagai perantara yang akan:
+
+1. Mengaktifkan virtual environment
+2. Masuk ke folder proyek
+3. Menjalankan program Python
+
+Contoh:
+
+File:
+~/run_gui.sh
+
+Isi:
+
+#!/bin/bash
+
+source "/home/ilham/Documents/WIRE SELECTION/venv/bin/activate"
+
+cd "/home/ilham/Documents/WIRE SELECTION/UiBerdikari"
+
+python GUI/finalcode1.py
+
+Simpan file.
+
+Berikan izin eksekusi:
+
+chmod +x ~/run_gui.sh
+
+==================================================
+3. MENGETES SCRIPT
+==================
+
+Sebelum membuat icon desktop, pastikan script berjalan.
+
+Jalankan:
+
+~/run_gui.sh
+
+Jika GUI muncul tanpa error, lanjut ke langkah berikutnya.
+
+==================================================
+4. MEMBUAT FILE .DESKTOP
+========================
+
+Buat file:
+
+~/Desktop/StartGUI.desktop
+
+Isi:
+
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Start GUI
+Comment=Run Berdikari GUI
+Exec=/home/ilham/run_gui.sh
+Icon=/home/ilham/Documents/WIRE SELECTION/IMG/gui.png
+Terminal=false
+Categories=Development;
+
+Penjelasan:
+
+Name=
+Nama yang muncul di desktop.
+
+Exec=
+Script yang akan dijalankan.
+
+Icon=
+Lokasi file icon PNG atau SVG.
+
+Terminal=false
+Tidak membuka terminal.
+
+Terminal=true
+Membuka terminal saat aplikasi dijalankan.
+
+==================================================
+5. MEMBERIKAN IZIN EKSEKUSI
+===========================
+
+chmod +x ~/Desktop/StartGUI.desktop
+
+==================================================
+6. MENGIZINKAN LAUNCHER
+=======================
+
+Jika Ubuntu menampilkan:
+
+"Untrusted Application Launcher"
+
+Jalankan:
+
+gio set ~/Desktop/StartGUI.desktop metadata::trusted true
+
+Atau:
+
+Klik kanan
+→ Allow Launching
+
+==================================================
+7. MENGGUNAKAN ICON CUSTOM
+==========================
+
+Buat folder icon:
+
+mkdir -p "/home/ilham/Documents/WIRE SELECTION/IMG"
+
+Contoh file:
+
+/home/ilham/Documents/WIRE SELECTION/IMG/gui.png
+
+Gunakan pada file .desktop:
+
+Icon=/home/ilham/Documents/WIRE SELECTION/IMG/gui.png
+
+Format yang didukung:
+
+* PNG
+* SVG
+* XPM
+
+Ukuran yang direkomendasikan:
+
+* 256 x 256
+* 512 x 512
+
+==================================================
+8. STRUKTUR FOLDER YANG DIREKOMENDASIKAN
+========================================
+
+/home/ilham
+│
+├── run_gui.sh
+│
+├── Desktop
+│   └── StartGUI.desktop
+│
+└── Documents
+└── WIRE SELECTION
+│
+├── venv
+│
+├── IMG
+│   └── gui.png
+│
+├── Django Berdikari
+│
+└── UiBerdikari
+└── GUI
+└── finalcode1.py
+
+==================================================
+9. CONTOH UNTUK DJANGO
+======================
+
+File:
+
+~/runserver.sh
+
+Isi:
+
+#!/bin/bash
+
+source "/home/ilham/Documents/WIRE SELECTION/venv/bin/activate"
+
+cd "/home/ilham/Documents/WIRE SELECTION/Django Berdikari/dashboard_project"
+
+python manage.py runserver
+
+read -p "Tekan Enter untuk menutup..."
+
+File Desktop:
+
+~/Desktop/StartDjango.desktop
+
+Isi:
+
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Start Django
+Comment=Run Django Development Server
+Exec=/home/ilham/runserver.sh
+Icon=/home/ilham/Documents/WIRE SELECTION/IMG/django.png
+Terminal=true
+
+==================================================
+10. TROUBLESHOOTING
+===================
+
+Error:
+No such file or directory
+
+Solusi:
+
+Periksa path:
+
+ls "/home/ilham/Documents/WIRE SELECTION"
+
+---
+
+Error:
+Permission denied
+
+Solusi:
+
+chmod +x nama_file.sh
+
+chmod +x nama_file.desktop
+
+---
+
+Error:
+Icon tidak muncul
+
+Solusi:
+
+Pastikan file PNG benar-benar ada:
+
+ls "/home/ilham/Documents/WIRE SELECTION/IMG"
+
+Gunakan path lengkap.
+
+---
+
+Error:
+Virtual environment tidak aktif
+
+Solusi:
+
+Periksa lokasi venv:
+
+find "/home/ilham/Documents/WIRE SELECTION" -name activate
+
+Lalu sesuaikan baris:
+
+source "/path/ke/venv/bin/activate"
+
+==================================================
+11. TEST AKHIR
+==============
+
+1. Double click icon Desktop.
+2. Launcher berjalan.
+3. Virtual environment aktif.
+4. Program Python berjalan.
+5. Icon tampil sesuai gambar yang dipilih.
+
+Jika semua langkah berhasil, aplikasi dapat dijalankan seperti aplikasi desktop biasa di Ubuntu.
+

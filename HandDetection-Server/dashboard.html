@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Wire Selection</title>
+<script>try{if(localStorage.getItem('ws-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<style>
+:root{
+  --bg:#eceeed; --panel:#fbfbfa; --ink:#15202b; --muted:#667482; --line:#dde1e4; --hover:#f0f2f2;
+  --side:#101c2b; --side-ink:#c4cfdb;
+  --blue:#2f6fed; --yellow:#e0a406; --red:#d93a3a; --grey:#a9b3bd;
+  --warn-bg:#fbf0d2; --warn-ink:#7a5600; --bad-ink:#b42323;
+  --r-lg:14px; --r-md:8px;
+}
+[data-theme=dark]{
+  --bg:#0b131c; --panel:#132030; --ink:#e6edf3; --muted:#8c9cac; --line:#24364a; --hover:#192a3d;
+  --side:#08101a; --warn-bg:#3a2f0c; --warn-ink:#f1c75a; --bad-ink:#ff7a7a; --grey:#5d6d7d;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 "Ubuntu","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+
+/* sidebar */
+.side{background:var(--side);color:var(--side-ink);padding:22px 18px;display:flex;flex-direction:column;gap:24px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px}
+.brand b{display:block;color:#fff;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.brand span{font-size:12.5px;color:#8fa0b3}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:block;padding:9px 12px;border-radius:8px;color:var(--side-ink);text-decoration:none}
+.nav a:hover{background:rgba(255,255,255,.07)}
+.nav a[aria-current]{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+.side h3{margin:0 0 10px;font-size:13px;font-weight:600;color:#fff}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.presets button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--side-ink);border-radius:8px;padding:7px 4px;cursor:pointer}
+.presets button:hover{background:rgba(255,255,255,.12)}
+.presets button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.field{display:block;margin-bottom:10px}
+.field span{display:block;font-size:12.5px;color:#8fa0b3;margin-bottom:4px}
+.side input[type=date]{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:8px 10px;color-scheme:dark}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:var(--r-md);padding:8px 12px;cursor:pointer}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;width:100%;font-weight:600}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.dl{display:block;text-align:center;text-decoration:none;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:9px 12px;font-weight:600}
+.dl:hover{background:rgba(255,255,255,.18)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.sw input{appearance:none;width:34px;height:20px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;cursor:pointer;margin:0;transition:background .15s;flex:none}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked{background:var(--blue)}
+.sw input:checked::after{transform:translateX(14px)}
+.stamp{font-size:12.5px;color:#8fa0b3}
+
+/* main */
+.main{padding:26px 30px 44px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.top h1{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em}
+.top p{margin:0;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);min-width:0}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 0;flex-wrap:wrap}
+.ph h2{margin:0;font-size:15px;font-weight:600}
+.pb{padding:14px 18px 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden}
+.kpi{position:relative;padding:22px 22px 18px;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0}
+.kpi::before{content:"";position:absolute;left:22px;top:0;width:46px;height:6px;border-radius:0 0 4px 4px;background:var(--c)}
+.kpi .l{color:var(--muted)}
+.kpi .v{font-size:36px;font-weight:600;letter-spacing:-.03em;line-height:1.15;margin:4px 0 2px}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+.row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+.row3{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+.seg{display:inline-flex;background:var(--bg);border-radius:99px;padding:3px}
+.seg button{border:0;background:none;padding:5px 14px;border-radius:99px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.empty{padding:28px 10px;text-align:center;color:var(--muted)}
+
+/* chart (drawn with SVG, no library) */
+.chartbox{position:relative;height:300px}
+.chartbox svg{display:block;touch-action:pan-y}
+.gl{stroke:var(--line);stroke-width:1}
+.ax{fill:var(--muted);font-size:11.5px}
+.hl{fill:var(--ink);opacity:0;pointer-events:none}
+.hl.on{opacity:.07}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);padding:6px 10px;border-radius:8px;font-size:12.5px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .1s;z-index:2}
+.tip.on{opacity:1}
+.donutbox{width:190px;height:190px;margin:4px auto 12px}
+.donutbox .big{font-size:24px;font-weight:600;fill:var(--ink)}
+.donutbox .sm{font-size:7.5px;fill:var(--muted)}
+.legend{display:flex;flex-direction:column;gap:8px}
+.legend div{display:flex;align-items:center;gap:10px}
+.legend i{width:12px;height:12px;border-radius:3px;flex:none}
+.legend b{margin-left:auto;font-weight:600}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;align-items:center;gap:10px}
+.bar .t{height:12px;background:var(--bg);border-radius:99px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--red);border-radius:99px}
+.bar b{text-align:right;font-weight:600}
+
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-weight:600;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;user-select:none}
+th.sortable{cursor:pointer}
+th.sortable:hover{color:var(--ink)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+.num{text-align:right}
+.mini td,.mini th{padding:8px 10px}
+.clickable tbody tr{cursor:pointer}
+.clickable tbody tr:hover{background:var(--hover)}
+td small{display:block;color:var(--muted);font-size:12px}
+.bad{color:var(--bad-ink);font-weight:600}
+.dim{color:var(--muted)}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:500;background:var(--warn-bg);color:var(--warn-ink)}
+.lnk{border:0;background:none;padding:2px 6px;cursor:pointer;color:var(--blue);border-radius:4px}
+.lnk:hover{text-decoration:underline}
+.lnk.del{color:var(--bad-ink)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools input,.tools select{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);padding:7px 10px}
+.tools input[type=search]{width:230px}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.pager .btn{padding:6px 12px}
+.pager .btn:disabled{opacity:.4;cursor:default}
+
+.scrim{position:fixed;inset:0;background:rgba(8,16,26,.5);opacity:0;pointer-events:none;transition:opacity .18s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:var(--panel);z-index:30;display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;transition:transform .22s,visibility 0s .22s;border-left:1px solid var(--line)}
+.drawer.on{transform:none;visibility:visible;transition:transform .22s}
+.dh{display:flex;justify-content:space-between;gap:12px;padding:20px 20px 14px;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:17px;font-weight:600}
+.dh p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.db{padding:16px 20px 24px;overflow:auto;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.chips span{border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:13px}
+.chips b{color:var(--bad-ink)}
+.db h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);color:var(--ink);padding:22px;width:min(420px,92vw)}
+dialog::backdrop{background:rgba(8,16,26,.55)}
+dialog h2{margin:0 0 8px;font-size:17px;font-weight:600}
+dialog p{margin:0 0 14px;color:var(--muted)}
+dialog input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-md);padding:9px 11px;margin-bottom:16px}
+dialog .act{display:flex;justify-content:flex-end;gap:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;z-index:40;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.busy{opacity:.55;transition:opacity .15s}
+@media (max-width:1100px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto}
+  .main{padding:20px 16px 40px}
+  .row2,.row3{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:nth-child(3){border-left:0}
+  .kpi:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <!--<img src="/polteklogo.png" alt="Logo" width="34" height="34" style="border-radius:6px;object-fit:contain">-->
+      <div><b>WIRE SELECTION SYSTEM</b></div>
+    </div>
+
+    <nav class="nav" aria-label="Menu">
+      <a href="/" aria-current="page">Dashboard</a>
+      <a href="#" id="navLive" hidden>Live Cam</a>
+      <a href="#" id="navAI" hidden>AI Agent</a>
+    </nav>
+
+    <form id="filter" autocomplete="off">
+      <h3>Date range</h3>
+      <div class="presets" id="presets">
+        <button type="button" data-p="today">Today</button>
+        <button type="button" data-p="d7">7 days</button>
+        <button type="button" data-p="d30">30 days</button>
+        <button type="button" data-p="month">This month</button>
+      </div>
+      <label class="field"><span>From</span><input type="date" id="start" required></label>
+      <label class="field"><span>To</span><input type="date" id="end" required></label>
+      <button class="btn pri" type="submit">Apply</button>
+    </form>
+
+    <div class="side-foot">
+      <a class="dl" id="dl" href="#">Download Excel</a>
+      <label class="sw"><span>Auto-refresh (30 sec)</span><input type="checkbox" id="auto"></label>
+      <label class="sw"><span>Dark theme</span><input type="checkbox" id="theme"></label>
+      <div class="stamp" id="stamp">Not loaded yet</div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="top">
+      <h1>Production overview</h1>
+      <p id="rangeLabel"></p>
+    </div>
+
+    <section class="panel kpis" aria-label="Overview">
+      <div class="kpi" style="--c:var(--blue)"><div class="l">Completed processes</div><div class="v" id="kSelesai">-</div><div class="s" id="kSelesaiS">&nbsp;</div></div>
+      <div class="kpi" style="--c:var(--grey)"><div class="l">Incomplete</div><div class="v" id="kBelum">-</div><div class="s">started but not recorded as completed</div></div>
+      <div class="kpi" style="--c:var(--red)"><div class="l">Errors detected</div><div class="v" id="kSalah">-</div><div class="s" id="kSalahS">&nbsp;</div></div>
+      <div class="kpi" style="--c:var(--yellow)"><div class="l">Average duration</div><div class="v" id="kDur">-</div><div class="s">per completed process</div></div>
+    </section>
+
+    <div class="row2">
+      <section class="panel">
+        <div class="ph">
+          <h2>Daily activity</h2>
+          <div class="seg" id="tabs" role="group" aria-label="Select metric">
+            <button type="button" data-t="proses" aria-pressed="true">Processes</button>
+            <button type="button" data-t="durasi" aria-pressed="false">Duration</button>
+            <button type="button" data-t="salah" aria-pressed="false">Errors</button>
+          </div>
+        </div>
+        <div class="pb">
+          <div class="chartbox" id="mainBox"></div>
+          <div class="empty" id="chartMsg" hidden></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="ph"><h2>Process status</h2></div>
+        <div class="pb">
+          <div class="donutbox" id="donutBox"></div>
+          <div class="legend">
+            <div><i style="background:var(--blue)"></i>Completed<b id="lgSelesai">0</b></div>
+            <div><i style="background:var(--grey)"></i>Incomplete<b id="lgBelum">0</b></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="row3">
+      <section class="panel">
+        <div class="ph"><h2>Most error-prone slot positions</h2></div>
+        <div class="pb"><div class="bars" id="positions"></div></div>
+      </section>
+      <section class="panel">
+        <div class="ph"><h2>Performance per operator</h2></div>
+        <div class="pb scroll"><table class="mini" id="opTable"><thead><tr><th>Operator</th><th class="num">Completed</th><th class="num">Incomplete</th><th class="num">Errors</th><th class="num">Average duration</th></tr></thead><tbody></tbody></table></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="ph">
+        <h2>Work process history</h2>
+        <div class="tools">
+          <input type="search" id="q" placeholder="Search operator, barcode, ID" aria-label="Search">
+          <select id="fs" aria-label="Filter status"><option value="all">All statuses</option><option value="done">Completed</option><option value="open">Incomplete</option><option value="err">Has errors</option></select>
+          <select id="ps" aria-label="Rows per page"><option>10</option><option>25</option><option>50</option></select>
+        </div>
+      </div>
+      <div class="pb scroll" style="padding-top:8px">
+        <table class="clickable" id="tbl"><thead></thead><tbody></tbody></table>
+        <div class="empty" id="tblMsg" hidden></div>
+      </div>
+      <div class="pager"><span id="pinfo" class="dim"></span><span><button class="btn" id="prev" type="button">Previous</button> <button class="btn" id="next" type="button">Next</button></span></div>
+    </section>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="dh"><div><h2 id="dTitle"></h2><p id="dSub"></p></div><button class="btn" id="dClose" type="button">Close</button></div>
+  <div class="db" id="dBody"></div>
+</aside>
+
+<dialog id="pinDlg" aria-labelledby="pinTitle">
+  <form method="dialog" id="pinForm">
+    <h2 id="pinTitle">Delete process?</h2>
+    <p id="pinMsg"></p>
+    <input type="password" id="pinInp" placeholder="Enter admin PIN" autocomplete="off" aria-label="Admin PIN" required>
+    <div class="act"><button class="btn" type="button" id="pinCancel">Cancel</button><button class="btn danger" type="submit">Delete</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const nf = n => Number(n ?? 0).toLocaleString('en-US');
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dayLabel = s => `${+s.slice(8,10)} ${MON[+s.slice(5,7)-1]}`;
+const fullDate = s => `${+s.slice(8,10)} ${MON[+s.slice(5,7)-1]} ${s.slice(0,4)}`;
+const dur = sec => {
+  if (sec == null) return '-';
+  if (sec < 60) return `${sec} sec`;
+  if (sec < 3600) return `${Math.floor(sec/60)} min ${String(sec%60).padStart(2,'0')} sec`;
+  return `${Math.floor(sec/3600)} hr ${String(Math.floor(sec%3600/60)).padStart(2,'0')} min`;
+};
+
+const S = { data: null, tab: 'proses', sort: { k: 'mulai', d: -1 }, page: 1, size: 10, q: '', fs: 'all' };
+let CFG = { delete_enabled: false }, timer = null, lastFocus = null;
+
+let tt;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 4000);
+}
+
+/* ---------- fetch data ---------- */
+async function load(busy = true) {
+  const s = $('#start').value, e = $('#end').value;
+  if (!s || !e) return toast('Enter start date and end date.');
+  if (s > e) return toast('Start date cannot be after end date.');
+  if (busy) $('#main').classList.add('busy');
+  try {
+    const r = await fetch(`api/data?start=${s}&end=${e}`, { headers: { Accept: 'application/json' } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+    S.data = j; S.page = 1;
+    history.replaceState(null, '', `?start=${s}&end=${e}`);
+    render();
+  } catch (err) {
+    toast('Failed to load data: ' + err.message);
+  } finally {
+    $('#main').classList.remove('busy');
+  }
+}
+
+/* ---------- render ---------- */
+function render() {
+  const d = S.data, k = d.kpi;
+  $('#rangeLabel').textContent = `${fullDate(d.range.start)} to ${fullDate(d.range.end)}`;
+  $('#stamp').textContent = `Updated ${d.generated}`;
+  $('#dl').href = `api/export?start=${d.range.start}&end=${d.range.end}`;
+  $('#kSelesai').textContent = nf(k.selesai);
+  $('#kSelesaiS').textContent = d.truncated ? 'table limited to latest rows' : `out of ${nf(k.selesai + k.belum)} processes started`;
+  $('#kBelum').textContent = nf(k.belum);
+  $('#kSalah').textContent = nf(k.salah);
+  $('#kSalahS').textContent = k.selesai ? `average ${k.rate} per completed process` : 'no completed processes yet';
+  $('#kDur').textContent = dur(k.avg_dur);
+  $('#lgSelesai').textContent = nf(k.selesai);
+  $('#lgBelum').textContent = nf(k.belum);
+  document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', presetRange(b.dataset.p).join() === [$('#start').value, $('#end').value].join()));
+  drawMain(); drawDonut(); renderPositions(); renderOperators(); renderTable();
+}
+
+/* ---------- SVG chart (no library) ---------- */
+function niceScale(max, ints) {
+  if (!(max > 0)) return { max: ints ? 4 : 1, step: ints ? 1 : .25 };
+  const raw = max / 5, pow = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / pow;
+  let step = ((ints ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10]).find(x => m <= x) || 10) * pow;
+  if (ints) step = Math.max(1, Math.ceil(step));
+  return { max: Math.ceil(max / step - 1e-9) * step, step };
+}
+const tick = v => Number(v).toLocaleString('en-US', { maximumFractionDigits: 1 });
+const TABS = {
+  proses: { key: 'proses', color: 'var(--blue)',   type: 'bar',  unit: 'processes', ints: true },
+  durasi: { key: 'durasi', color: 'var(--yellow)', type: 'line', unit: 'minutes',   ints: false },
+  salah:  { key: 'salah',  color: 'var(--red)',    type: 'bar',  unit: 'errors',    ints: true }
+};
+let hover = null;
+
+function drawMain() {
+  if (!S.data) return;
+  const box = $('#mainBox'), msg = $('#chartMsg'), c = TABS[S.tab];
+  const d = S.data.daily.map(x => ({ d: x.d, v: x[c.key] }));
+  const empty = !d.some(x => x.v);
+  box.hidden = empty; msg.hidden = !empty;
+  if (empty) { msg.textContent = 'No activity in this range. Select a wider date range.'; return; }
+
+  const W = Math.max(box.clientWidth, 320), H = box.clientHeight || 300;
+  const ml = c.ints ? 38 : 46, mr = 10, mt = 24, mb = 28, pw = W - ml - mr, ph = H - mt - mb;
+  const sc = niceScale(Math.max(...d.map(x => x.v)), c.ints), n = d.length, band = pw / n;
+  const y = v => mt + ph - (v / sc.max) * ph, cx = i => ml + band * (i + .5);
+  let g = `<text class="ax" x="${ml}" y="12">${c.unit}</text>`;
+  for (let v = 0; v <= sc.max + 1e-9; v += sc.step) {
+    g += `<line class="gl" x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${ml - 8}" y="${y(v) + 4}" text-anchor="end">${tick(v)}</text>`;
+  }
+  const every = Math.ceil(n / Math.max(1, Math.floor(pw / 58)));
+  d.forEach((x, i) => { if (i % every === 0) g += `<text class="ax" x="${cx(i)}" y="${H - 8}" text-anchor="middle">${dayLabel(x.d)}</text>`; });
+
+  if (c.type === 'bar') {
+    const bw = Math.min(30, band * .72);
+    d.forEach((x, i) => { if (x.v > 0) g += `<rect x="${cx(i) - bw / 2}" y="${y(x.v)}" width="${bw}" height="${mt + ph - y(x.v)}" rx="3" style="fill:${c.color}"/>`; });
+  } else {
+    const pts = d.map((x, i) => `${cx(i)},${y(x.v)}`);
+    g += `<path d="M${cx(0)},${mt + ph} L${pts.join(' L')} L${cx(n - 1)},${mt + ph} Z" style="fill:${c.color};opacity:.16"/>`;
+    g += `<path d="M${pts.join(' L')}" fill="none" stroke-linejoin="round" stroke-linecap="round" style="stroke:${c.color};stroke-width:2.5"/>`;
+    if (n <= 31) d.forEach((x, i) => { g += `<circle cx="${cx(i)}" cy="${y(x.v)}" r="3.2" style="fill:${c.color}"/>`; });
+  }
+  g += `<rect class="hl" id="hl" x="0" y="${mt}" width="${band}" height="${ph}"/>`;
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.unit} per day chart">${g}</svg><div class="tip" id="tip"></div>`;
+
+  const svg = $('svg', box), tip = $('#tip'), hl = $('#hl');
+  const hide = () => { tip.classList.remove('on'); hl.classList.remove('on'); };
+  svg.addEventListener('pointermove', e => {
+    const i = Math.floor((e.clientX - svg.getBoundingClientRect().left - ml) / band);
+    if (i < 0 || i >= n) return hide();
+    hl.setAttribute('x', ml + band * i); hl.classList.add('on');
+    tip.innerHTML = `<b>${fullDate(d[i].d)}</b><br>${nf(d[i].v)} ${c.unit}`;
+    tip.style.left = Math.min(Math.max(cx(i), 60), W - 60) + 'px';
+    tip.style.top = Math.max(y(d[i].v) - 8, 34) + 'px';
+    tip.classList.add('on');
+  });
+  svg.addEventListener('pointerleave', hide);
+}
+
+function drawDonut() {
+  const k = S.data.kpi, total = k.selesai + k.belum, C = 2 * Math.PI * 48;
+  const seg = (len, off, col) => len > 0 ? `<circle cx="60" cy="60" r="48" fill="none" stroke-width="14" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)" style="stroke:${col}"/>` : '';
+  const a = total ? C * k.selesai / total : 0;
+  $('#donutBox').innerHTML = `<svg viewBox="0 0 120 120" width="100%" height="100%" role="img" aria-label="${k.selesai} completed processes and ${k.belum} incomplete">
+    <circle cx="60" cy="60" r="48" fill="none" stroke-width="14" style="stroke:var(--line)"/>
+    ${seg(a, 0, 'var(--blue)')}${seg(total ? C - a : 0, a, 'var(--grey)')}
+    <text class="big" x="60" y="64" text-anchor="middle">${nf(total)}</text><text class="sm" x="60" y="76" text-anchor="middle">processes started</text></svg>`;
+}
+
+new ResizeObserver(() => { cancelAnimationFrame(hover); hover = requestAnimationFrame(drawMain); }).observe($('#mainBox'));
+
+function renderPositions() {
+  const p = S.data.positions, el = $('#positions');
+  if (!p.length) { el.innerHTML = '<div class="empty">No errors in this range.</div>'; return; }
+  const max = Math.max(...p.map(x => x.n));
+  el.innerHTML = p.map(x => `<div class="bar"><span>Slot ${esc(x.pos)}</span><div class="t"><i style="width:${Math.max(3, x.n / max * 100)}%"></i></div><b>${nf(x.n)}</b></div>`).join('');
+}
+
+function renderOperators() {
+  const o = S.data.operators, tb = $('#opTable tbody');
+  tb.innerHTML = o.length ? o.map(x => `<tr><td>${esc(x.user)}</td><td class="num">${nf(x.selesai)}</td><td class="num">${nf(x.belum)}</td><td class="num ${x.salah ? 'bad' : 'dim'}">${nf(x.salah)}</td><td class="num">${dur(x.avg)}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="empty">No operators in this range.</td></tr>';
+}
+
+/* ---------- history table ---------- */
+const COLS = [
+  { k: 'user', t: 'Operator' }, { k: 'barcode', t: 'Barcode' }, { k: 'current', t: 'Current', n: 1 },
+  { k: 'total_wo', t: 'Total WO', n: 1 }, { k: 'siklus', t: 'Initial cycle', n: 1 }, { k: 'sisa', t: 'Remaining bundle', n: 1 },
+  { k: 'wo', t: 'WO', n: 1 }, { k: 'mulai', t: 'Start' }, { k: 'selesai', t: 'End' },
+  { k: 'dur', t: 'Duration', n: 1 }, { k: 'salah', t: 'Errors', n: 1 }
+];
+function cellDate(s) {
+  if (!s) return '<span class="dim">-</span>';
+  const y = s.slice(0, 4) === String(new Date().getFullYear()) ? '' : ' ' + s.slice(0, 4);
+  return `${+s.slice(8,10)} ${MON[+s.slice(5,7)-1]}${y}<small>${s.slice(11, 19)}</small>`;
+}
+const dash = v => v == null || v === '' ? '<span class="dim">-</span>' : esc(v);
+function viewRows() {
+  const q = S.q.trim().toLowerCase();
+  const r = S.data.rows.filter(x =>
+    (!q || [x.user, x.barcode, x.id, x.current].join(' ').toLowerCase().includes(q)) &&
+    (S.fs === 'all' || (S.fs === 'done' && x.selesai) || (S.fs === 'open' && !x.selesai) || (S.fs === 'err' && x.salah > 0)));
+  const { k, d } = S.sort;
+  r.sort((a, b) => {
+    const A = a[k], B = b[k];
+    if (A == null && B == null) return 0;
+    if (A == null) return 1;
+    if (B == null) return -1;
+    return (typeof A === 'number' && typeof B === 'number' ? A - B : String(A).localeCompare(String(B), 'en', { numeric: true })) * d;
+  });
+  return r;
+}
+function renderTable() {
+  const rows = viewRows(), size = S.size, pages = Math.max(1, Math.ceil(rows.length / size));
+  S.page = Math.min(S.page, pages);
+  const from = (S.page - 1) * size, slice = rows.slice(from, from + size);
+  $('#tbl thead').innerHTML = '<tr>' + COLS.map(c => `<th class="sortable ${c.n ? 'num' : ''}" data-k="${c.k}" aria-sort="${S.sort.k === c.k ? (S.sort.d > 0 ? 'ascending' : 'descending') : 'none'}">${c.t}${S.sort.k === c.k ? (S.sort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '<th></th></tr>';
+  $('#tbl tbody').innerHTML = slice.map(x => `<tr data-id="${x.id}">
+    <td>${esc(x.user)}</td><td>${esc(x.barcode)}</td><td class="num">${dash(x.current)}</td>
+    <td class="num">${dash(x.total_wo)}</td><td class="num">${dash(x.siklus)}</td><td class="num">${dash(x.sisa)}</td><td class="num">${dash(x.wo)}</td>
+    <td>${cellDate(x.mulai)}</td>
+    <td>${x.selesai ? cellDate(x.selesai) : '<span class="chip">Incomplete</span>'}</td>
+    <td class="num">${x.timer ? esc(x.timer) : '<span class="dim">-</span>'}</td>
+    <td class="num ${x.salah ? 'bad' : 'dim'}">${nf(x.salah)}</td>
+    <td><button class="lnk" data-a="detail" type="button">Details</button>${CFG.delete_enabled ? '<button class="lnk del" data-a="del" type="button">Delete</button>' : ''}</td></tr>`).join('');
+  const empty = !rows.length;
+  $('#tbl').hidden = empty; $('#tblMsg').hidden = !empty;
+  if (empty) $('#tblMsg').textContent = S.data.rows.length ? 'No processes match your search or filter.' : 'No processes in this range. Select a wider date range.';
+  $('#pinfo').textContent = empty ? '' : `Showing ${from + 1}-${from + slice.length} of ${nf(rows.length)} processes (page ${S.page}/${pages})`;
+  $('#prev').disabled = S.page <= 1; $('#next').disabled = S.page >= pages;
+}
+
+/* ---------- error details ---------- */
+async function openDetail(id) {
+  const row = S.data.rows.find(r => r.id === id); if (!row) return;
+  lastFocus = document.activeElement;
+  $('#dTitle').textContent = `Process #${row.id}`;
+  $('#dSub').textContent = `${row.user}, barcode ${row.barcode}`;
+  $('#dBody').innerHTML = '<div class="empty">Loading…</div>';
+  $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#dClose').focus();
+  try {
+    const r = await fetch(`api/proses/${id}/errors`, { headers: { Accept: 'application/json' } });
+    const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'HTTP ' + r.status);
+    const meta = `<p class="dim" style="margin:0 0 14px">Started ${esc(row.mulai || '-')}<br>Completed ${esc(row.selesai || 'not recorded')}<br>Duration ${esc(row.timer || '-')}</p>`;
+    if (!j.total) { $('#dBody').innerHTML = meta + '<div class="empty">No errors recorded in this process.</div>'; return; }
+    $('#dBody').innerHTML = meta + `<h3>${nf(j.total)} errors by slot</h3><div class="chips">${j.by_pos.map(x => `<span>Slot ${esc(x.pos)} <b>${nf(x.n)}</b></span>`).join('')}</div>
+      <h3>Event sequence</h3><table class="mini"><thead><tr><th>Time</th><th>Slot</th><th class="num">Timer</th></tr></thead><tbody>${j.items.map(i => `<tr><td>${esc((i.time || '').slice(11))}</td><td>${esc(i.pos)}</td><td class="num">${esc(i.timer)}</td></tr>`).join('')}</tbody></table>`;
+  } catch (err) {
+    $('#dBody').innerHTML = `<div class="empty">Failed to load details: ${esc(err.message)}</div>`;
+  }
+}
+function closeDetail() {
+  $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on');
+  if (lastFocus) lastFocus.focus();
+}
+
+/* ---------- delete (with admin PIN) ---------- */
+function askPin(msg) {
+  return new Promise(res => {
+    const dlg = $('#pinDlg'), inp = $('#pinInp');
+    $('#pinMsg').textContent = msg; inp.value = ''; dlg.returnValue = '';
+    dlg.addEventListener('close', () => res(dlg.returnValue === 'ok' ? inp.value : null), { once: true });
+    dlg.showModal(); inp.focus();
+  });
+}
+$('#pinForm').addEventListener('submit', () => { $('#pinDlg').returnValue = 'ok'; });
+$('#pinCancel').addEventListener('click', () => $('#pinDlg').close('cancel'));
+
+async function delRow(id) {
+  const row = S.data.rows.find(r => r.id === id); if (!row) return;
+  const pin = await askPin(`Process #${row.id} belonging to ${row.user} will be deleted along with ${row.salah} error records. This action cannot be undone.`);
+  if (pin === null) return;
+  try {
+    const r = await fetch(`api/proses/${id}/delete`, { method: 'POST', headers: { 'X-Admin-Pin': encodeURIComponent(pin), Accept: 'application/json' } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) return toast(j.error || 'Failed to delete data.');
+    toast('Process deleted.'); load(false);
+  } catch (err) { toast('Failed to delete: ' + err.message); }
+}
+
+/* ---------- range & controls ---------- */
+function presetRange(p) {
+  const t = new Date(), d = n => { const x = new Date(t); x.setDate(x.getDate() - n); return iso(x); };
+  return { today: [iso(t), iso(t)], d7: [d(6), iso(t)], d30: [d(29), iso(t)], month: [iso(new Date(t.getFullYear(), t.getMonth(), 1)), iso(t)] }[p];
+}
+$('#presets').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  [$('#start').value, $('#end').value] = presetRange(b.dataset.p); load();
+});
+$('#filter').addEventListener('submit', e => { e.preventDefault(); load(); });
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.tab = b.dataset.t;
+  document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  drawMain();
+});
+$('#q').addEventListener('input', e => { S.q = e.target.value; S.page = 1; renderTable(); });
+$('#fs').addEventListener('change', e => { S.fs = e.target.value; S.page = 1; renderTable(); });
+$('#ps').addEventListener('change', e => { S.size = +e.target.value; S.page = 1; renderTable(); });
+$('#prev').addEventListener('click', () => { S.page--; renderTable(); });
+$('#next').addEventListener('click', () => { S.page++; renderTable(); });
+$('#tbl').addEventListener('click', e => {
+  const th = e.target.closest('th.sortable');
+  if (th) { const k = th.dataset.k; S.sort = { k, d: S.sort.k === k ? -S.sort.d : (k === 'user' || k === 'barcode' ? 1 : -1) }; return renderTable(); }
+  const tr = e.target.closest('tbody tr'); if (!tr) return;
+  const id = +tr.dataset.id, a = e.target.closest('button')?.dataset.a;
+  if (a === 'del') delRow(id); else openDetail(id);
+});
+$('#dClose').addEventListener('click', closeDetail);
+$('#scrim').addEventListener('click', closeDetail);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#drawer').classList.contains('on')) closeDetail(); });
+
+function setAuto(on) {
+  clearInterval(timer); timer = null;
+  if (on) timer = setInterval(() => { if (!document.hidden) load(false); }, 30000);
+  try { localStorage.setItem('ws-auto', on ? '1' : '0'); } catch (e) {}
+}
+$('#auto').addEventListener('change', e => setAuto(e.target.checked));
+$('#theme').addEventListener('change', e => {
+  document.documentElement.dataset.theme = e.target.checked ? 'dark' : '';
+  try { localStorage.setItem('ws-theme', e.target.checked ? 'dark' : 'light'); } catch (er) {}
+});
+
+/* ---------- init ---------- */
+async function init() {
+  try {
+    CFG = await (await fetch('api/config')).json();
+    if (CFG.live_cam_url) { $('#navLive').href = CFG.live_cam_url; $('#navLive').hidden = false; }
+    if (CFG.ai_agent_url) { $('#navAI').href = CFG.ai_agent_url; $('#navAI').hidden = false; }
+  } catch (e) { toast('Unable to reach server.'); }
+  try {
+    $('#theme').checked = localStorage.getItem('ws-theme') === 'dark';
+    if (localStorage.getItem('ws-auto') === '1') { $('#auto').checked = true; setAuto(true); }
+  } catch (e) {}
+  const qs = new URLSearchParams(location.search), def = presetRange('d30');
+  $('#start').value = qs.get('start') || def[0];
+  $('#end').value = qs.get('end') || def[1];
+  load();
+}
+init();
+})();
+</script>
+</body>
+</html>
